@@ -1,0 +1,16 @@
+{
+  "name": "lj-whiskey-alert",
+  "version": "1.0.0",
+  "description": "LJ Whiskey Family Somerville inventory monitor",
+  "scripts": {
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^123.0.1",
+    "puppeteer-core": "^22.6.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}

@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥃 LJ Whiskey Alert — Somerville</title>
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;
+  --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;
+  --red:#f85149;--yellow:#d29922;--orange:#ffa657;--purple:#bc8cff;
+  --whiskey:#c97c2f;--whiskey-light:#e8a84a;
+  --radius:8px;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+
+/* ── HEADER ── */
+header{background:var(--surface);border-bottom:2px solid var(--whiskey);padding:16px 28px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{font-size:2rem}
+.logo-text h1{font-size:1.15rem;font-weight:700;letter-spacing:-.3px}
+.logo-text p{font-size:0.72rem;color:var(--muted);margin-top:2px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:20px;padding:5px 12px;font-size:0.75rem}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot.pulse{background:var(--yellow);animation:blink .7s infinite}
+.dot.err{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.btn{padding:7px 16px;border-radius:var(--radius);border:none;font-size:0.8rem;font-weight:600;
+  cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--whiskey);color:#000}
+.btn-primary:hover{background:var(--whiskey-light)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--muted);background:var(--surface2)}
+.btn-sm{padding:5px 10px;font-size:0.75rem}
+
+/* ── MAIN LAYOUT ── */
+.main{max-width:1400px;margin:0 auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+/* ── STAT CARDS ── */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;text-align:center}
+.stat-card .val{font-size:1.6rem;font-weight:700;line-height:1}
+.stat-card .lbl{font-size:0.7rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── ALERT SETTINGS PANEL ── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+  cursor:pointer;user-select:none;border-bottom:1px solid var(--border)}
+.panel-header:hover{background:var(--surface2)}
+.panel-title{font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.panel-body{padding:18px;display:none}
+.panel-body.open{display:block}
+.chevron{transition:transform .2s;font-size:0.75rem;color:var(--muted)}
+.chevron.open{transform:rotate(180deg)}
+
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.setting-group{display:flex;flex-direction:column;gap:6px}
+.setting-label{font-size:0.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.setting-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+input[type=number],select{
+  padding:7px 10px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:0.82rem;outline:none}
+input[type=number]:focus,select:focus{border-color:var(--accent)}
+input[type=number]{width:80px}
+
+.toggle-row{display:flex;align-items:center;gap:8px;font-size:0.82rem}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--whiskey);cursor:pointer}
+
+.type-checks{display:flex;flex-wrap:wrap;gap:6px}
+.type-check{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:20px;padding:4px 10px;font-size:0.75rem;cursor:pointer}
+.type-check input{margin:0}
+.type-check:hover{border-color:var(--muted)}
+
+/* interval selector */
+.interval-btns{display:flex;gap:6px;flex-wrap:wrap}
+.iv-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);font-size:0.75rem;cursor:pointer;transition:all .15s}
+.iv-btn:hover{border-color:var(--muted);color:var(--text)}
+.iv-btn.active{background:var(--whiskey);border-color:var(--whiskey);color:#000;font-weight:700}
+
+/* ── FILTERS BAR ── */
+#sticky-filters{position:sticky;top:0;z-index:100;background:var(--bg);
+  border-bottom:1px solid var(--border);padding:10px 24px}
+.filter-row{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap input{width:100%;padding:7px 12px 7px 30px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:0.82rem;outline:none}
+.search-wrap input:focus{border-color:var(--accent)}
+.s-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
+.type-pills{display:flex;gap:6px;flex-wrap:wrap}
+.t-pill{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);font-size:0.75rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.t-pill:hover{border-color:var(--muted);color:var(--text)}
+.t-pill.active{color:#000;border-color:transparent;font-weight:700}
+.t-Bourbon.active{background:#ffa657}
+.t-Wheated.active{background:#f0c040}
+.t-Rye.active{background:#58a6ff}
+.t-Blended.active{background:#bc8cff}
+.t-Sour.active{background:#3fb950}
+.t-Package.active{background:#8b949e}
+.t-All.active{background:#c97c2f}
+.lj-toggle{display:flex;align-items:center;gap:6px;font-size:0.78rem;cursor:pointer;white-space:nowrap}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead tr{position:sticky;top:0;z-index:50}
+thead th{background:var(--surface);border-bottom:2px solid var(--border);padding:10px 12px;
+  text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);white-space:nowrap}
+thead th.sortable{cursor:pointer;user-select:none}
+thead th.sortable:hover{color:var(--text)}
+thead th.sorted{color:var(--whiskey-light)}
+.s-arrow{margin-left:3px;font-size:9px}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child{border-bottom:none}
+tbody tr.watched{background:rgba(201,124,47,.06)}
+tbody tr.watched:hover{background:rgba(201,124,47,.12)}
+tbody tr.sold-out td{opacity:.45}
+td{padding:10px 12px;font-size:0.82rem;vertical-align:middle}
+
+/* badges */
+.badge-type{padding:3px 8px;border-radius:12px;font-size:0.68rem;font-weight:700;white-space:nowrap}
+.bt-Bourbon{background:rgba(255,166,87,.15);color:var(--orange)}
+.bt-Wheated{background:rgba(240,192,64,.15);color:#f0c040}
+.bt-Rye{background:rgba(88,166,255,.15);color:var(--accent)}
+.bt-Blended{background:rgba(188,140,255,.15);color:var(--purple)}
+.bt-Sour{background:rgba(63,185,80,.15);color:var(--green)}
+.bt-Package{background:rgba(139,148,158,.15);color:var(--muted)}
+
+.lj-badge{background:rgba(201,124,47,.2);color:var(--whiskey-light);font-size:0.65rem;
+  padding:2px 6px;border-radius:10px;margin-left:4px;font-weight:700;vertical-align:middle}
+
+.punch-val{font-weight:700;font-size:0.9rem}
+.p-low{color:var(--green)}
+.p-mid{color:var(--yellow)}
+.p-high{color:var(--red)}
+
+.msrp-val{font-weight:600}
+.sec-above{color:var(--green);font-weight:600}
+.sec-at{color:var(--muted)}
+.premium-badge{padding:3px 8px;border-radius:12px;font-size:0.75rem;font-weight:700;white-space:nowrap}
+.prem-hot{background:rgba(63,185,80,.15);color:var(--green)}
+.prem-mid{background:rgba(210,153,34,.15);color:var(--yellow)}
+.prem-low{background:rgba(139,148,158,.12);color:var(--muted)}
+
+.status-pill{padding:3px 9px;border-radius:20px;font-size:0.7rem;font-weight:700;white-space:nowrap}
+.s-available{background:rgba(63,185,80,.15);color:var(--green)}
+.s-sold{background:rgba(248,81,73,.12);color:var(--red)}
+.s-unknown{background:rgba(139,148,158,.12);color:var(--muted)}
+
+/* watchlist star */
+.watch-star{background:none;border:none;font-size:1.1rem;cursor:pointer;opacity:.3;
+  transition:all .15s;padding:0 4px}
+.watch-star:hover{opacity:.8;transform:scale(1.15)}
+.watch-star.on{opacity:1;filter:drop-shadow(0 0 4px gold)}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;
+  gap:8px;z-index:9999;max-width:360px}
+.toast{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--whiskey);
+  border-radius:var(--radius);padding:12px 16px;box-shadow:0 4px 20px rgba(0,0,0,.5);
+  animation:slideIn .25s ease;font-size:0.82rem}
+.toast-title{font-weight:700;margin-bottom:4px;color:var(--whiskey-light)}
+.toast-body{color:var(--muted);line-height:1.4}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+
+/* ── WATCHLIST PANEL ── */
+.watchlist-grid{display:flex;flex-wrap:wrap;gap:8px}
+.wl-item{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:6px 10px;font-size:0.78rem}
+.wl-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:0;
+  margin-left:4px}
+.wl-remove:hover{color:var(--red)}
+.wl-section-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.wl-section-title:not(:first-child){margin-top:18px}
+
+/* ── KEYWORD CHIPS ── */
+.kw-input-row{display:flex;gap:8px;margin-bottom:10px}
+.kw-input{flex:1;min-width:0;padding:7px 12px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:0.82rem;outline:none;
+  transition:border-color .15s}
+.kw-input:focus{border-color:var(--whiskey)}
+.kw-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.kw-chip{display:flex;align-items:center;gap:5px;background:rgba(201,124,47,.18);
+  border:1px solid rgba(201,124,47,.45);border-radius:16px;padding:4px 12px;
+  font-size:0.78rem;color:var(--whiskey-light);font-weight:600}
+.kw-chip button{background:none;border:none;cursor:pointer;color:var(--whiskey);
+  font-size:0.85rem;padding:0;margin-left:4px;line-height:1;opacity:.7}
+.kw-chip button:hover{opacity:1;color:var(--red)}
+.kw-hint{font-size:0.72rem;color:var(--muted);margin-top:8px;line-height:1.5}
+.kw-match{background:rgba(201,124,47,.18);color:var(--whiskey-light);font-size:0.65rem;
+  padding:2px 7px;border-radius:10px;margin-left:5px;font-weight:700;vertical-align:middle;
+  letter-spacing:.2px}
+
+/* ── NOTIF PERMISSION ── */
+#notif-bar{display:none;background:rgba(88,166,255,.1);border:1px solid var(--accent);
+  border-radius:var(--radius);padding:10px 16px;font-size:0.82rem;display:flex;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#notif-bar.hidden{display:none}
+
+/* ── SMS SETUP PANEL ── */
+.sms-method-tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px}
+.sms-tab{padding:7px 18px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all .15s}
+.sms-tab:hover{border-color:var(--muted);color:var(--text)}
+.sms-tab.active{background:var(--whiskey);border-color:var(--whiskey);color:#000}
+.sms-method-body{display:none}
+.sms-method-body.active{display:block}
+.setup-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.step{display:flex;align-items:flex-start;gap:10px;font-size:0.82rem;line-height:1.5}
+.step-num{min-width:22px;height:22px;border-radius:50%;background:var(--whiskey);color:#000;
+  font-weight:700;font-size:0.72rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step-text a{color:var(--accent)}
+.sms-input-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sms-input-row input[type=text]{flex:1;min-width:200px;padding:8px 12px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:var(--radius);color:var(--text);
+  font-family:var(--font);font-size:0.82rem;outline:none}
+.sms-input-row input[type=text]:focus{border-color:var(--whiskey)}
+.sms-status{font-size:0.75rem;margin-top:8px;padding:6px 10px;border-radius:6px;display:none}
+.sms-status.ok{display:block;background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+.sms-status.err{display:block;background:rgba(248,81,73,.12);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.sms-status.pulse{display:block;background:rgba(210,153,34,.12);color:var(--yellow);border:1px solid rgba(210,153,34,.3)}
+.sms-note{font-size:0.75rem;color:var(--muted);margin-top:10px;line-height:1.6;
+  background:var(--surface2);border-radius:6px;padding:10px 12px;border-left:3px solid var(--border)}
+
+@media(max-width:700px){
+  header{padding:12px 16px}
+  .main{padding:12px 14px}
+  #sticky-filters{padding:8px 14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🥃</div>
+    <div class="logo-text">
+      <h1>LJ Whiskey Alert Monitor</h1>
+      <p>Somerville · 14 McGrath Hwy · Allocated Inventory</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="badge"><div class="dot" id="status-dot"></div><span id="status-text">Ready to check</span></div>
+    <button class="btn btn-outline btn-sm" onclick="checkInventory()">🔄 Check Now</button>
+    <a href="https://www.ljwhiskeyfamily.com/somerville-inventory.html" target="_blank">
+      <button class="btn btn-outline btn-sm">🔗 Open Site</button>
+    </a>
+  </div>
+</header>
+
+<!-- STICKY FILTERS -->
+<div id="sticky-filters">
+  <div class="filter-row">
+    <div class="search-wrap">
+      <span class="s-icon">🔍</span>
+      <input type="text" id="search-inp" placeholder="Search name or brand…" autocomplete="off" oninput="renderTable()">
+    </div>
+    <div class="type-pills" id="type-pills"></div>
+    <label class="lj-toggle"><input type="checkbox" id="lj-only" onchange="renderTable()"> LJ Picks only</label>
+    <label class="lj-toggle"><input type="checkbox" id="show-watchlist" onchange="renderTable()"> ⭐ Watchlist only</label>
+    <select id="sort-select" onchange="applySort()" style="font-size:0.78rem;padding:6px 8px">
+      <option value="punches-asc">Punches ↑</option>
+      <option value="punches-desc">Punches ↓</option>
+      <option value="name-asc">Name A–Z</option>
+      <option value="premium-desc">Premium % ↓</option>
+      <option value="msrp-asc">MSRP ↑</option>
+    </select>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STAT CARDS -->
+  <div class="stat-row">
+    <div class="stat-card"><div class="val" id="s-total">0</div><div class="lbl">Total Bottles</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--green)" id="s-avail">—</div><div class="lbl">Available / Checked</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--whiskey-light)" id="s-watch">0</div><div class="lbl">On Watchlist</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--yellow)" id="s-alerts">0</div><div class="lbl">Alerts Fired</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent)" id="s-last">—</div><div class="lbl">Last Checked</div></div>
+  </div>
+
+  <!-- NOTIF PERMISSION BAR -->
+  <div id="notif-bar" class="hidden">
+    🔔 Enable browser notifications to receive alerts even when this tab is in the background.
+    <button class="btn btn-outline btn-sm" onclick="requestNotif()">Enable Notifications</button>
+  </div>
+
+  <!-- ALERT SETTINGS PANEL -->
+  <div class="panel">
+    <div class="panel-header" onclick="togglePanel('alert-body','alert-chev')">
+      <div class="panel-title">🔔 Alert Settings</div>
+      <span class="chevron" id="alert-chev">▼</span>
+    </div>
+    <div class="panel-body open" id="alert-body">
+      <div class="settings-grid">
+
+        <div class="setting-group">
+          <div class="setting-label">Max Punches Required</div>
+          <div class="setting-control">
+            <input type="number" id="al-max-punch" value="10" min="1" max="10" onchange="saveSettings()">
+            <span style="font-size:0.78rem;color:var(--muted)">punches or fewer</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Min Per-Person Limit</div>
+          <div class="setting-control">
+            <input type="number" id="al-min-pp" value="1" min="1" max="5" onchange="saveSettings()">
+            <span style="font-size:0.78rem;color:var(--muted)">bottles or more</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Max MSRP</div>
+          <div class="setting-control">
+            <span style="color:var(--muted);font-size:0.85rem">$</span>
+            <input type="number" id="al-max-msrp" value="500" min="0" step="5" onchange="saveSettings()" style="width:90px">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Min Secondary Premium</div>
+          <div class="setting-control">
+            <input type="number" id="al-min-prem" value="0" min="0" max="1000" step="10" onchange="saveSettings()" style="width:80px">
+            <span style="font-size:0.78rem;color:var(--muted)">% above MSRP</span>
+          </div>
+        </div>
+
+        <div class="setting-group" style="grid-column:1/-1">
+          <div class="setting-label">Alert on These Types</div>
+          <div class="type-checks" id="type-checks"></div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">LJ Barrel Picks Only</div>
+          <label class="toggle-row">
+            <input type="checkbox" id="al-lj-only" onchange="saveSettings()"> Only alert for LJ private barrel selections
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Alert Delivery</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <label class="toggle-row"><input type="checkbox" id="al-toast" checked onchange="saveSettings()"> In-page banner</label>
+            <label class="toggle-row"><input type="checkbox" id="al-sound" checked onchange="saveSettings()"> 🔊 Sound</label>
+            <label class="toggle-row"><input type="checkbox" id="al-notif" onchange="onNotifToggle(this)"> 🔔 Browser notification</label>
+            <label class="toggle-row"><input type="checkbox" id="al-title" checked onchange="saveSettings()"> Tab title flash</label>
+            <label class="toggle-row"><input type="checkbox" id="al-sms" onchange="onSmsToggle(this)"> 📱 Text message alert</label>
+          </div>
+        </div>
+
+        <div class="setting-group" style="grid-column:1/-1">
+          <div class="setting-label">🔗 Netlify Backend URL</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="text" id="netlify-url" placeholder="https://your-site.netlify.app"
+              style="flex:1;min-width:260px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:0.82rem"
+              oninput="saveSettings()">
+            <button class="btn btn-outline btn-sm" onclick="testNetlifyUrl()">Test</button>
+          </div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:4px">
+            Deploy the <code>lj-whiskey-alert</code> Netlify project and paste its URL here.
+            The backend uses a headless browser to check real availability from JotForm.
+          </div>
+          <div id="netlify-url-status" style="font-size:0.75rem;margin-top:4px"></div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Auto-Check Interval</div>
+          <div class="interval-btns" id="interval-btns">
+            <div class="iv-btn active" data-min="0"   onclick="setInterval_(this)">Manual</div>
+            <div class="iv-btn"       data-min="30"  onclick="setInterval_(this)">30 min</div>
+            <div class="iv-btn"       data-min="60"  onclick="setInterval_(this)">1 hr</div>
+            <div class="iv-btn"       data-min="120" onclick="setInterval_(this)">2 hr</div>
+            <div class="iv-btn"       data-min="240" onclick="setInterval_(this)">4 hr</div>
+          </div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:6px">
+            Auto-check re-fetches the LJ inventory page and fires alerts for your watchlist &amp; parameters
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SMS SETUP PANEL -->
+  <div class="panel" id="sms-setup-panel" style="display:none">
+    <div class="panel-header" onclick="togglePanel('sms-body','sms-chev')">
+      <div class="panel-title">📱 Text Message Setup</div>
+      <span class="chevron open" id="sms-chev">▼</span>
+    </div>
+    <div class="panel-body open" id="sms-body">
+
+      <!-- Method tabs -->
+      <div class="sms-method-tabs">
+        <button class="sms-tab active" onclick="switchSmsMethod('ntfy',this)">ntfy.sh — Free</button>
+        <button class="sms-tab" onclick="switchSmsMethod('pushover',this)">Pushover — $4.99 one-time</button>
+      </div>
+
+      <!-- ── ntfy.sh ── -->
+      <div class="sms-method-body active" id="sms-ntfy">
+        <div class="setup-steps">
+          <div class="step"><div class="step-num">1</div><div class="step-text">Download the <strong>ntfy</strong> app — <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank">iOS App Store</a> or <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank">Google Play</a> (free)</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text">Create a unique topic name below (keep it secret — anyone who knows it can send alerts) then click <strong>Generate</strong> for a random one</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text">In the ntfy app tap <strong>+</strong> and subscribe to your exact topic name</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text">Click <strong>Send Test</strong> below — you should get a notification on your phone within seconds</div></div>
+        </div>
+        <div class="sms-input-row">
+          <input type="text" id="ntfy-topic" placeholder="e.g. jake-lj-whiskey-9f4a2" oninput="saveSettings()">
+          <button class="btn btn-outline btn-sm" onclick="generateTopic()">🎲 Generate</button>
+          <button class="btn btn-primary btn-sm" onclick="testNtfy()">📤 Send Test</button>
+        </div>
+        <div class="sms-status" id="ntfy-status"></div>
+        <div class="sms-note">
+          ℹ️ <strong>ntfy.sh</strong> is a free, open-source push notification service. Your topic name acts as the "channel" — make it long and random so only you receive it. No account, no login, no cost. Messages arrive as push notifications that look and feel like texts.
+        </div>
+      </div>
+
+      <!-- ── Pushover ── -->
+      <div class="sms-method-body" id="sms-pushover">
+        <div class="setup-steps">
+          <div class="step"><div class="step-num">1</div><div class="step-text">Create a free account at <a href="https://pushover.net" target="_blank">pushover.net</a> then purchase a one-time $4.99 license</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text">From your Pushover dashboard copy your <strong>User Key</strong> and paste it below</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text">Create a new <strong>Application/API Token</strong> on the Pushover site and paste it below</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text">Install the Pushover app on your phone, log in, and click <strong>Send Test</strong></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+          <div class="sms-input-row">
+            <span style="font-size:0.78rem;color:var(--muted);width:90px">User Key</span>
+            <input type="text" id="po-user" placeholder="uXXXXXXXXXXXXXXXXXXXXXXXX" oninput="saveSettings()">
+          </div>
+          <div class="sms-input-row">
+            <span style="font-size:0.78rem;color:var(--muted);width:90px">API Token</span>
+            <input type="text" id="po-token" placeholder="aXXXXXXXXXXXXXXXXXXXXXXXX" oninput="saveSettings()">
+            <button class="btn btn-primary btn-sm" onclick="testPushover()">📤 Send Test</button>
+          </div>
+        </div>
+        <div class="sms-status" id="po-status"></div>
+        <div class="sms-note">
+          ℹ️ <strong>Pushover</strong> delivers real push notifications with custom sounds and priority levels. A one-time $4.99 per-platform fee unlocks lifetime use. Your API token and user key are stored only in your browser's localStorage — never sent anywhere except directly to Pushover's API.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- WATCHLIST PANEL -->
+  <div class="panel">
+    <div class="panel-header" onclick="togglePanel('wl-body','wl-chev')">
+      <div class="panel-title">⭐ Watchlist &amp; Keywords <span id="wl-count" style="background:var(--whiskey);color:#000;border-radius:10px;padding:1px 8px;font-size:0.72rem;margin-left:6px">0</span></div>
+      <span class="chevron open" id="wl-chev">▼</span>
+    </div>
+    <div class="panel-body open" id="wl-body">
+
+      <!-- Specific bottles -->
+      <div class="wl-section-title">⭐ Specific Bottles</div>
+      <div id="wl-grid" class="watchlist-grid">
+        <span style="font-size:0.82rem;color:var(--muted)">Click ⭐ on any row to watch a specific bottle.</span>
+      </div>
+
+      <!-- Keyword watchlist -->
+      <div class="wl-section-title">🔤 Keywords</div>
+      <div class="kw-input-row">
+        <input type="text" id="kw-input" class="kw-input"
+          placeholder="e.g. Weller, Blanton, Buffalo Trace, Rye…"
+          onkeydown="if(event.key==='Enter')addKeyword()"
+          autocomplete="off">
+        <button class="btn btn-primary btn-sm" onclick="addKeyword()">+ Add</button>
+      </div>
+      <div id="kw-chips" class="kw-chips">
+        <span style="font-size:0.78rem;color:var(--muted)">No keywords set — add one above.</span>
+      </div>
+      <div class="kw-hint">
+        Keywords match against bottle <strong>name</strong>, <strong>brand</strong>, <strong>type</strong>, and <strong>notes</strong> (case-insensitive).
+        Any inventory item matching a keyword will be highlighted in the table and trigger alerts automatically.
+        Use the <strong>⭐ Watchlist only</strong> filter to show only matched items.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INVENTORY TABLE -->
+  <div class="table-wrap">
+    <table id="inv-table">
+      <thead>
+        <tr>
+          <th style="width:36px"></th>
+          <th class="sortable" data-col="name">Name <span class="s-arrow" id="arr-name"></span></th>
+          <th class="sortable" data-col="brand">Brand <span class="s-arrow" id="arr-brand"></span></th>
+          <th class="sortable" data-col="type">Type <span class="s-arrow" id="arr-type"></span></th>
+          <th class="sortable" data-col="punches" style="text-align:center">Punches <span class="s-arrow" id="arr-punches"></span></th>
+          <th class="sortable" data-col="perPerson" style="text-align:center">Per Person <span class="s-arrow" id="arr-perPerson"></span></th>
+          <th style="text-align:center">Size</th>
+          <th style="text-align:center">Proof</th>
+          <th class="sortable" data-col="msrp" style="text-align:right">MSRP <span class="s-arrow" id="arr-msrp"></span></th>
+          <th class="sortable" data-col="secondary" style="text-align:right">Secondary <span class="s-arrow" id="arr-secondary"></span></th>
+          <th class="sortable" data-col="premium" style="text-align:right">Premium % <span class="s-arrow" id="arr-premium"></span></th>
+          <th style="text-align:center">Status</th>
+          <th style="font-size:10px;color:var(--muted)">Notes</th>
+        </tr>
+      </thead>
+      <tbody id="inv-body"></tbody>
+    </table>
+  </div>
+
+</div><!-- /main -->
+
+<div id="toast-container"></div>
+
+<script>
+// ── INVENTORY DATA ───────────────────────────────────────────────────────────
+const INVENTORY = [
+  {id:1,  qid:204, name:"Stagg Bourbon",                        brand:"Buffalo Trace", type:"Bourbon",         size:"750ml",  proof:130.0, punches:2, perPerson:1, msrp:99,  secondary:400, isLJ:false, notes:"Uncut, unfiltered; annual release"},
+  {id:2,  qid:203, name:"Old Forester 1924",                    brand:"Old Forester",  type:"Bourbon",         size:"750ml",  proof:95,    punches:2, perPerson:1, msrp:75,  secondary:120, isLJ:false, notes:"10yr wheated bourbon"},
+  {id:3,  qid:202, name:"Michter's 10yr Straight Rye",          brand:"Michter's",     type:"Rye",             size:"750ml",  proof:92.8,  punches:3, perPerson:1, msrp:130, secondary:250, isLJ:false, notes:"Single barrel 10yr rye — 3 punches"},
+  {id:4,  qid:201, name:"Penelope Havana",                      brand:"Penelope",      type:"Bourbon",         size:"750ml",  proof:87.7,  punches:1, perPerson:2, msrp:80,  secondary:100, isLJ:false, notes:"Rum cask finish"},
+  {id:5,  qid:200, name:"W.L. Weller 12yr",                     brand:"Buffalo Trace", type:"Wheated Bourbon", size:"750ml",  proof:90,    punches:3, perPerson:1, msrp:50,  secondary:250, isLJ:false, notes:"Buffalo Trace wheated mashbill"},
+  {id:6,  qid:199, name:"Elijah Craig Barrel Proof Rye",        brand:"Heaven Hill",   type:"Rye",             size:"750ml",  proof:null,  punches:1, perPerson:1, msrp:65,  secondary:90,  isLJ:false, notes:"Barrel proof rye"},
+  {id:7,  qid:198, name:"E.H. Taylor Small Batch",              brand:"Buffalo Trace", type:"Bourbon",         size:"750ml",  proof:100,   punches:1, perPerson:1, msrp:40,  secondary:175, isLJ:false, notes:"Bottled-in-bond; 100 proof"},
+  {id:8,  qid:197, name:"LJ Weller Full Proof 114PF",           brand:"Buffalo Trace", type:"Wheated Bourbon", size:"750ml",  proof:114,   punches:3, perPerson:2, msrp:55,  secondary:300, isLJ:true,  notes:"LJ private barrel selection, 114 proof"},
+  {id:9,  qid:196, name:"LJ Weller Antique 107",                brand:"Buffalo Trace", type:"Wheated Bourbon", size:"750ml",  proof:107,   punches:3, perPerson:2, msrp:30,  secondary:200, isLJ:true,  notes:"LJ barrel, 107 proof"},
+  {id:10, qid:195, name:"Michter's 10yr Straight Rye (Lot 2)",  brand:"Michter's",     type:"Rye",             size:"750ml",  proof:92.8,  punches:2, perPerson:1, msrp:130, secondary:250, isLJ:false, notes:"Second lot, 2 punches"},
+  {id:11, qid:194, name:"LJ Blanton's Gold",                    brand:"Buffalo Trace", type:"Bourbon",         size:"750ml",  proof:103,   punches:4, perPerson:1, msrp:90,  secondary:350, isLJ:true,  notes:"LJ private barrel Blanton's Gold"},
+  {id:12, qid:167, name:"LJ Blanton's Single Barrel 750ml",     brand:"Buffalo Trace", type:"Bourbon",         size:"750ml",  proof:93,    punches:2, perPerson:1, msrp:65,  secondary:300, isLJ:true,  notes:"LJ barrel pick"},
+  {id:13, qid:108, name:"LJ Blanton's Single Barrel",           brand:"Buffalo Trace", type:"Bourbon",         size:null,     proof:93,    punches:2, perPerson:2, msrp:65,  secondary:300, isLJ:true,  notes:"2 per person"},
+  {id:14, qid:137, name:"LJ/ATW Four Roses SB OESQ 124PF",      brand:"Four Roses",    type:"Bourbon",         size:null,     proof:124,   punches:1, perPerson:2, msrp:80,  secondary:130, isLJ:true,  notes:"Amongst The Whiskey collab, OESQ recipe"},
+  {id:15, qid:138, name:"LJ Four Roses SB OESF 122.4PF",        brand:"Four Roses",    type:"Bourbon",         size:null,     proof:122.4, punches:1, perPerson:2, msrp:80,  secondary:130, isLJ:true,  notes:"Private barrel, OESF recipe"},
+  {id:16, qid:156, name:"High West Midwinter Night's Dram",     brand:"High West",     type:"Blended Rye",     size:"750ml",  proof:98.6,  punches:1, perPerson:2, msrp:125, secondary:250, isLJ:false, notes:"Annual holiday rye release"},
+  {id:17, qid:149, name:"High West MWND Act 11 Scene 3",        brand:"High West",     type:"Blended Rye",     size:null,     proof:null,  punches:1, perPerson:1, msrp:125, secondary:230, isLJ:false, notes:"Midwinter Night's Dram Act 11"},
+  {id:18, qid:143, name:"Heaven Hill Grain to Glass Bourbon",   brand:"Heaven Hill",   type:"Bourbon",         size:"700ml",  proof:null,  punches:1, perPerson:2, msrp:60,  secondary:120, isLJ:false, notes:"Limited grain-to-glass release"},
+  {id:19, qid:136, name:"W.L. Weller 12yr (Lot 2)",             brand:"Buffalo Trace", type:"Wheated Bourbon", size:"750ml",  proof:90,    punches:6, perPerson:1, msrp:50,  secondary:250, isLJ:false, notes:"Second lot, 6 punches required"},
+  {id:20, qid:142, name:"Heaven Hill Grain to Glass Rye",       brand:"Heaven Hill",   type:"Rye",             size:"700ml",  proof:null,  punches:1, perPerson:2, msrp:55,  secondary:110, isLJ:false, notes:"Grain-to-glass rye"},
+  {id:21, qid:105, name:"LJ Willett SB Rye 10yr 2023",          brand:"Willett",       type:"Rye",             size:null,     proof:null,  punches:4, perPerson:1, msrp:175, secondary:450, isLJ:true,  notes:"Only one in Massachusetts!"},
+  {id:22, qid:135, name:"LJ Weller FP \"Mom's Pick\"",          brand:"Buffalo Trace", type:"Wheated Bourbon", size:null,     proof:114,   punches:4, perPerson:2, msrp:55,  secondary:300, isLJ:true,  notes:"Special Mom's Pick barrel selection"},
+  {id:23, qid:132, name:"Eagle Rare 1.75L",                     brand:"Buffalo Trace", type:"Bourbon",         size:"1.75L",  proof:90,    punches:2, perPerson:1, msrp:60,  secondary:175, isLJ:false, notes:"1.75L handle, 10yr bourbon"},
+  {id:24, qid:134, name:"Michter's 10yr Single Barrel Bourbon", brand:"Michter's",     type:"Bourbon",         size:"750ml",  proof:94.4,  punches:6, perPerson:1, msrp:130, secondary:250, isLJ:false, notes:"Single barrel 10yr bourbon"},
+  {id:25, qid:131, name:"Penelope Rio",                         brand:"Penelope",      type:"Bourbon",         size:"750ml",  proof:90,    punches:2, perPerson:1, msrp:80,  secondary:110, isLJ:false, notes:"Port cask finished bourbon"},
+  {id:26, qid:129, name:"1792 12yr Bourbon",                    brand:"Barton 1792",   type:"Bourbon",         size:null,     proof:null,  punches:1, perPerson:2, msrp:55,  secondary:100, isLJ:false, notes:"Ridgemont Reserve 12yr"},
+  {id:27, qid:119, name:"Michter's Shenk's Sour Mash",          brand:"Michter's",     type:"Sour Mash",       size:null,     proof:91.2,  punches:2, perPerson:2, msrp:80,  secondary:175, isLJ:false, notes:"Annual sour mash release"},
+  {id:28, qid:96,  name:"LJ Eagle Rare 10yr",                   brand:"Buffalo Trace", type:"Bourbon",         size:"750ml",  proof:90,    punches:1, perPerson:2, msrp:40,  secondary:140, isLJ:true,  notes:"LJ single barrel Eagle Rare"},
+  {id:29, qid:114, name:"LJ Weller Full Proof",                 brand:"Buffalo Trace", type:"Wheated Bourbon", size:null,     proof:114,   punches:4, perPerson:3, msrp:55,  secondary:300, isLJ:true,  notes:"LJ barrel pick, 3 per customer"},
+  {id:30, qid:115, name:"LJ/MBA Weller Full Proof",             brand:"Buffalo Trace", type:"Wheated Bourbon", size:null,     proof:114,   punches:4, perPerson:3, msrp:55,  secondary:300, isLJ:true,  notes:"MBA collab barrel, 3 per customer"},
+  {id:31, qid:121, name:"LJ Hirsch Double Oak",                 brand:"Hirsch",        type:"Bourbon",         size:null,     proof:null,  punches:2, perPerson:3, msrp:75,  secondary:130, isLJ:true,  notes:"Willett OG mashbill, double oak finish"},
+  {id:32, qid:71,  name:"2022 Barrel Picks Combo Package",      brand:"Multiple",      type:"Package",         size:null,     proof:null,  punches:10,perPerson:1, msrp:165, secondary:null,isLJ:true,  notes:"Weller FP + Blanton's + Eagle Rare (3 btls)"},
+];
+
+const ALL_TYPES = ['Bourbon','Wheated Bourbon','Rye','Blended Rye','Sour Mash','Package'];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let keywords       = JSON.parse(localStorage.getItem('wl_keywords')||'[]');
+let watchlist      = new Set(JSON.parse(localStorage.getItem('wl_ids')||'[]'));
+let itemStatus     = JSON.parse(localStorage.getItem('item_status')||'{}');
+let itemQuantity   = JSON.parse(localStorage.getItem('item_quantity')||'{}');
+let alertCount     = parseInt(localStorage.getItem('alert_count')||'0');
+let lastCheckTime  = localStorage.getItem('last_check') || null;
+let autoTimer      = null;
+let activeType     = 'All';
+let sortCol        = 'punches';
+let sortAsc        = true;
+let titleTimer     = null;
+const originalTitle = document.title;
+const seenAlertIds  = new Set();
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────────
+let cfg = {
+  maxPunches:   10,
+  minPerPerson: 1,
+  maxMsrp:      500,
+  minPremium:   0,
+  ljOnly:       false,
+  types:        new Set(ALL_TYPES),
+  toast:        true,
+  sound:        true,
+  notif:        false,
+  title:        true,
+  interval:     0,
+  // SMS / push
+  sms:          false,
+  smsMethod:    'ntfy',   // 'ntfy' | 'pushover'
+  ntfyTopic:    '',
+  poUser:       '',
+  poToken:      '',
+  netlifyUrl:   '',
+};
+
+function loadSettings(){
+  const s = JSON.parse(localStorage.getItem('lj_cfg')||'{}');
+  if(s.maxPunches  !== undefined) cfg.maxPunches  = s.maxPunches;
+  if(s.minPerPerson!== undefined) cfg.minPerPerson= s.minPerPerson;
+  if(s.maxMsrp     !== undefined) cfg.maxMsrp     = s.maxMsrp;
+  if(s.minPremium  !== undefined) cfg.minPremium  = s.minPremium;
+  if(s.ljOnly      !== undefined) cfg.ljOnly      = s.ljOnly;
+  if(s.types) cfg.types = new Set(s.types);
+  if(s.toast     !== undefined) cfg.toast     = s.toast;
+  if(s.sound     !== undefined) cfg.sound     = s.sound;
+  if(s.notif     !== undefined) cfg.notif     = s.notif;
+  if(s.title     !== undefined) cfg.title     = s.title;
+  if(s.interval  !== undefined) cfg.interval  = s.interval;
+  if(s.sms       !== undefined) cfg.sms       = s.sms;
+  if(s.smsMethod !== undefined) cfg.smsMethod = s.smsMethod;
+  if(s.ntfyTopic !== undefined) cfg.ntfyTopic = s.ntfyTopic;
+  if(s.poUser      !== undefined) cfg.poUser      = s.poUser;
+  if(s.poToken     !== undefined) cfg.poToken     = s.poToken;
+  if(s.netlifyUrl  !== undefined) cfg.netlifyUrl  = s.netlifyUrl;
+}
+function saveSettings(){
+  cfg.maxPunches   = parseFloat(document.getElementById('al-max-punch').value)||10;
+  cfg.minPerPerson = parseFloat(document.getElementById('al-min-pp').value)||1;
+  cfg.maxMsrp      = parseFloat(document.getElementById('al-max-msrp').value)||999;
+  cfg.minPremium   = parseFloat(document.getElementById('al-min-prem').value)||0;
+  cfg.ljOnly       = document.getElementById('al-lj-only').checked;
+  cfg.toast        = document.getElementById('al-toast').checked;
+  cfg.sound        = document.getElementById('al-sound').checked;
+  cfg.notif        = document.getElementById('al-notif').checked;
+  cfg.title        = document.getElementById('al-title').checked;
+  cfg.sms          = document.getElementById('al-sms').checked;
+  cfg.ntfyTopic    = (document.getElementById('ntfy-topic').value||'').trim();
+  cfg.poUser       = (document.getElementById('po-user').value||'').trim();
+  cfg.poToken      = (document.getElementById('po-token').value||'').trim();
+  cfg.netlifyUrl   = (document.getElementById('netlify-url').value||'').trim();
+  cfg.types        = new Set();
+  document.querySelectorAll('.type-chk:checked').forEach(cb => cfg.types.add(cb.value));
+  localStorage.setItem('lj_cfg', JSON.stringify({...cfg, types:[...cfg.types]}));
+}
+function applySettingsToUI(){
+  document.getElementById('al-max-punch').value = cfg.maxPunches;
+  document.getElementById('al-min-pp').value    = cfg.minPerPerson;
+  document.getElementById('al-max-msrp').value  = cfg.maxMsrp;
+  document.getElementById('al-min-prem').value  = cfg.minPremium;
+  document.getElementById('al-lj-only').checked = cfg.ljOnly;
+  document.getElementById('al-toast').checked   = cfg.toast;
+  document.getElementById('al-sound').checked   = cfg.sound;
+  document.getElementById('al-notif').checked   = cfg.notif;
+  document.getElementById('al-title').checked   = cfg.title;
+  document.getElementById('al-sms').checked     = cfg.sms;
+  document.getElementById('ntfy-topic').value   = cfg.ntfyTopic;
+  document.getElementById('po-user').value      = cfg.poUser;
+  document.getElementById('po-token').value     = cfg.poToken;
+  document.getElementById('netlify-url').value  = cfg.netlifyUrl;
+  document.querySelectorAll('.type-chk').forEach(cb => cb.checked = cfg.types.has(cb.value));
+  // Restore SMS method tab state
+  if(cfg.smsMethod === 'pushover'){
+    document.querySelectorAll('.sms-tab').forEach((t,i) => t.classList.toggle('active', i===1));
+    document.getElementById('sms-ntfy').classList.remove('active');
+    document.getElementById('sms-pushover').classList.add('active');
+  }
+  // Show/hide SMS panel
+  document.getElementById('sms-setup-panel').style.display = cfg.sms ? '' : 'none';
+  document.querySelectorAll('.iv-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.min) === cfg.interval);
+  });
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function calcPremium(msrp, sec){ return (!msrp||!sec) ? null : Math.round((sec-msrp)/msrp*100); }
+function fmtMoney(n){ return n==null ? '—' : '$'+n.toLocaleString(); }
+function esc(s){ return s==null?'':String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function matchesCfg(item){
+  if(item.punches > cfg.maxPunches) return false;
+  if(item.perPerson < cfg.minPerPerson) return false;
+  if(item.msrp != null && item.msrp > cfg.maxMsrp) return false;
+  if(!cfg.types.has(item.type)) return false;
+  if(cfg.ljOnly && !item.isLJ) return false;
+  const prem = calcPremium(item.msrp, item.secondary);
+  if(prem !== null && prem < cfg.minPremium) return false;
+  return true;
+}
+
+// ── STATUS ────────────────────────────────────────────────────────────────────
+function setStatus(msg, state=''){
+  document.getElementById('status-text').textContent = msg;
+  const dot = document.getElementById('status-dot');
+  dot.className = 'dot' + (state ? ' '+state : '');
+}
+
+// ── PANEL TOGGLE ─────────────────────────────────────────────────────────────
+function togglePanel(bodyId, chevId){
+  const b = document.getElementById(bodyId);
+  const c = document.getElementById(chevId);
+  const open = b.classList.toggle('open');
+  c.classList.toggle('open', open);
+}
+
+// ── TYPE PILLS (filter bar) ───────────────────────────────────────────────────
+function buildTypePills(){
+  const c = document.getElementById('type-pills');
+  c.innerHTML = '';
+  ['All',...ALL_TYPES].forEach(t => {
+    const p = document.createElement('div');
+    const key = t.split(' ')[0];
+    p.className = `t-pill t-${key}${t===activeType?' active':''}`;
+    p.textContent = t;
+    p.onclick = () => { activeType = t; buildTypePills(); renderTable(); };
+    c.appendChild(p);
+  });
+}
+
+// ── TYPE CHECKS (alert settings) ─────────────────────────────────────────────
+function buildTypeChecks(){
+  const c = document.getElementById('type-checks');
+  c.innerHTML = '';
+  ALL_TYPES.forEach(t => {
+    const lbl = document.createElement('label');
+    lbl.className = 'type-check';
+    lbl.innerHTML = `<input type="checkbox" class="type-chk" value="${t}" ${cfg.types.has(t)?'checked':''} onchange="saveSettings()"> ${t}`;
+    c.appendChild(lbl);
+  });
+}
+
+// ── WATCHLIST ─────────────────────────────────────────────────────────────────
+function toggleWatch(id){
+  if(watchlist.has(id)) watchlist.delete(id); else watchlist.add(id);
+  localStorage.setItem('wl_ids', JSON.stringify([...watchlist]));
+  renderWatchlist();
+  renderTable();
+  updateStats();
+}
+function renderWatchlist(){
+  const grid  = document.getElementById('wl-grid');
+  const count = document.getElementById('wl-count');
+  // Total watched = starred bottles + items matched by keyword
+  const kwMatchCount = INVENTORY.filter(i => !watchlist.has(i.id) && itemMatchesKeyword(i)).length;
+  const total = watchlist.size + kwMatchCount;
+  count.textContent = total;
+  document.getElementById('s-watch').textContent = total;
+
+  // Starred bottles section
+  if(watchlist.size === 0){
+    grid.innerHTML = '<span style="font-size:0.82rem;color:var(--muted)">Click ⭐ on any row to watch a specific bottle.</span>';
+  } else {
+    grid.innerHTML = '';
+    [...watchlist].forEach(id => {
+      const item = INVENTORY.find(i => i.id === id);
+      if(!item) return;
+      const div = document.createElement('div');
+      div.className = 'wl-item';
+      const st  = itemStatus[id];
+      const dot = st==='available'?'🟢':st==='sold-out'?'🔴':'⚪';
+      div.innerHTML = `${dot} <strong>${esc(item.name)}</strong><button class="wl-remove" onclick="toggleWatch(${id})" title="Remove">✕</button>`;
+      grid.appendChild(div);
+    });
+  }
+
+  // Keyword chips section
+  renderKeywords();
+}
+
+// ── KEYWORDS ──────────────────────────────────────────────────────────────────
+function itemMatchesKeyword(item){
+  if(!keywords.length) return false;
+  const hay = [item.name, item.brand, item.type, item.notes].join(' ').toLowerCase();
+  return keywords.some(kw => hay.includes(kw.toLowerCase()));
+}
+
+function addKeyword(){
+  const inp = document.getElementById('kw-input');
+  const kw  = inp.value.trim();
+  if(!kw) return;
+  if(keywords.some(k => k.toLowerCase() === kw.toLowerCase())){
+    inp.value = ''; return; // already exists
+  }
+  keywords.push(kw);
+  localStorage.setItem('wl_keywords', JSON.stringify(keywords));
+  inp.value = '';
+  renderKeywords();
+  renderWatchlist();
+  renderTable();
+}
+
+function removeKeyword(idx){
+  keywords.splice(idx, 1);
+  localStorage.setItem('wl_keywords', JSON.stringify(keywords));
+  renderKeywords();
+  renderWatchlist();
+  renderTable();
+}
+
+function renderKeywords(){
+  const c = document.getElementById('kw-chips');
+  if(!c) return;
+  if(keywords.length === 0){
+    c.innerHTML = '<span style="font-size:0.78rem;color:var(--muted)">No keywords set — add one above.</span>';
+    return;
+  }
+  // Count matches per keyword
+  c.innerHTML = keywords.map((kw, i) => {
+    const matches = INVENTORY.filter(item => {
+      const hay = [item.name, item.brand, item.type, item.notes].join(' ').toLowerCase();
+      return hay.includes(kw.toLowerCase());
+    }).length;
+    return `<div class="kw-chip">🔤 ${esc(kw)}`
+      + `<span style="background:rgba(0,0,0,.25);border-radius:8px;padding:1px 6px;font-size:0.68rem;margin-left:4px">${matches} match${matches!==1?'es':''}</span>`
+      + `<button onclick="removeKeyword(${i})" title="Remove keyword">✕</button></div>`;
+  }).join('');
+}
+
+// ── SORT ──────────────────────────────────────────────────────────────────────
+function applySort(){
+  const val = document.getElementById('sort-select').value;
+  const [col, dir] = val.split('-');
+  sortCol = col; sortAsc = dir==='asc';
+  renderTable();
+}
+
+// ── RENDER TABLE ─────────────────────────────────────────────────────────────
+function renderTable(){
+  const search  = document.getElementById('search-inp').value.trim().toLowerCase();
+  const ljOnly  = document.getElementById('lj-only').checked;
+  const wlOnly  = document.getElementById('show-watchlist').checked;
+
+  let rows = INVENTORY.filter(item => {
+    if(activeType !== 'All' && item.type !== activeType) return false;
+    if(ljOnly && !item.isLJ) return false;
+    if(wlOnly && !watchlist.has(item.id) && !itemMatchesKeyword(item)) return false;
+    if(search){
+      const hay = (item.name+item.brand+item.type).toLowerCase();
+      if(!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  // sort
+  rows.sort((a,b) => {
+    let va, vb;
+    if(sortCol==='premium'){ va=calcPremium(a.msrp,a.secondary)??-999; vb=calcPremium(b.msrp,b.secondary)??-999; }
+    else { va=a[sortCol]??Infinity; vb=b[sortCol]??Infinity; }
+    if(typeof va==='string') return sortAsc?va.localeCompare(vb):vb.localeCompare(va);
+    return sortAsc?va-vb:vb-va;
+  });
+
+  // update sort arrows
+  ['name','brand','type','punches','perPerson','msrp','secondary','premium'].forEach(c=>{
+    const el = document.getElementById('arr-'+c);
+    if(!el) return;
+    const th = el.closest('th');
+    if(c===sortCol){ el.textContent=sortAsc?'▲':'▼'; th?.classList.add('sorted'); }
+    else { el.textContent=''; th?.classList.remove('sorted'); }
+  });
+
+  const tbody = document.getElementById('inv-body');
+  if(rows.length===0){ tbody.innerHTML=`<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:32px">No items match the current filters.</td></tr>`; return; }
+
+  tbody.innerHTML = rows.map((item,idx) => {
+    const prem     = calcPremium(item.msrp, item.secondary);
+    const typeKey  = item.type.split(' ')[0];
+    const isWatched  = watchlist.has(item.id);
+    const isKwMatch  = itemMatchesKeyword(item);
+    const status     = itemStatus[item.id] || 'unknown';
+
+    const punchClass = item.punches<=1?'p-low':item.punches<=3?'p-mid':'p-high';
+    const premBadge  = prem==null?'<span class="premium-badge prem-low">—</span>'
+      : prem>=100?`<span class="premium-badge prem-hot">+${prem}%</span>`
+      : prem>=30?`<span class="premium-badge prem-mid">+${prem}%</span>`
+      : `<span class="premium-badge prem-low">+${prem}%</span>`;
+    const secCell = item.secondary==null?'<span class="sec-at">—</span>'
+      : item.secondary>item.msrp?`<span class="sec-above">${fmtMoney(item.secondary)}</span>`
+      : `<span class="sec-at">${fmtMoney(item.secondary)}</span>`;
+    const qty = itemQuantity[item.id];
+    const qtyLabel = (status==='available' && qty!=null) ? ` (${qty} left)` : '';
+    const statusBadge = status==='available'
+      ? `<span class="status-pill s-available">Available${qtyLabel}</span>`
+      : status==='sold-out'
+        ? '<span class="status-pill s-sold">Sold Out</span>'
+        : '<span class="status-pill s-unknown">Unknown</span>';
+
+    const rowCls  = ((isWatched||isKwMatch)?'watched':'') + (status==='sold-out'?' sold-out':'');
+    const kwBadge = isKwMatch ? '<span class="kw-match">🔤 keyword</span>' : '';
+
+    return `<tr class="${rowCls}">
+      <td style="text-align:center"><button class="watch-star${isWatched?' on':''}" onclick="toggleWatch(${item.id})" title="${isWatched?'Remove from watchlist':'Add to watchlist'}">⭐</button></td>
+      <td><strong>${esc(item.name)}</strong>${item.isLJ?'<span class="lj-badge">LJ</span>':''}${kwBadge}</td>
+      <td style="color:var(--muted)">${esc(item.brand)}</td>
+      <td><span class="badge-type bt-${typeKey}">${esc(item.type)}</span></td>
+      <td style="text-align:center"><span class="punch-val ${punchClass}">${item.punches}</span></td>
+      <td style="text-align:center;color:var(--muted)">${item.perPerson}</td>
+      <td style="text-align:center;color:var(--muted)">${item.size||'—'}</td>
+      <td style="text-align:center;color:var(--muted)">${item.proof!=null?item.proof+'pf':'—'}</td>
+      <td style="text-align:right"><span class="msrp-val">${fmtMoney(item.msrp)}</span></td>
+      <td style="text-align:right">${secCell}</td>
+      <td style="text-align:right">${premBadge}</td>
+      <td style="text-align:center">${statusBadge}</td>
+      <td style="color:var(--muted);font-size:0.75rem;max-width:220px">${esc(item.notes)}</td>
+    </tr>`;
+  }).join('');
+
+  updateStats(rows);
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function updateStats(rows){
+  rows = rows || INVENTORY;
+  document.getElementById('s-total').textContent  = INVENTORY.length;
+  document.getElementById('s-watch').textContent  = watchlist.size;
+  document.getElementById('wl-count').textContent = watchlist.size;
+  document.getElementById('s-alerts').textContent = alertCount;
+  const avail   = Object.values(itemStatus).filter(v=>v==='available').length;
+  const soldOut = Object.values(itemStatus).filter(v=>v==='sold-out').length;
+  document.getElementById('s-avail').textContent  = avail>0 ? `${avail} / ${avail+soldOut}` : '—';
+  document.getElementById('s-last').textContent   = lastCheckTime
+    ? new Date(lastCheckTime).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '—';
+}
+
+// ── ALERTS ────────────────────────────────────────────────────────────────────
+function fireAlerts(items){
+  if(!items.length) return;
+  alertCount += items.length;
+  localStorage.setItem('alert_count', alertCount);
+
+  items.forEach(item => {
+    const key = `${item.id}-${Date.now()}`;
+    if(seenAlertIds.has(item.id)) return;
+    seenAlertIds.add(item.id);
+
+    if(cfg.toast) showToast(item);
+    if(cfg.sound) playSound();
+    if(cfg.notif && Notification.permission==='granted') sendNotif(item);
+    if(cfg.title) flashTitle(item.name);
+    if(cfg.sms)   sendSmsAlert(item);
+  });
+  updateStats();
+}
+
+function showToast(item){
+  const c   = document.getElementById('toast-container');
+  const div = document.createElement('div');
+  div.className = 'toast';
+  const prem = calcPremium(item.msrp, item.secondary);
+  div.innerHTML = `<div class="toast-title">🥃 ${esc(item.name)}</div>
+    <div class="toast-body">
+      ${item.punches} punch${item.punches!==1?'es':''}/btl · ${item.perPerson}/person · MSRP ${fmtMoney(item.msrp)}
+      ${prem!=null?' · Secondary '+fmtMoney(item.secondary)+' <strong>(+'+prem+'%)</strong>':''}
+    </div>`;
+  c.appendChild(div);
+  setTimeout(()=>{ div.style.animation='slideOut .3s ease forwards'; setTimeout(()=>div.remove(),300); }, 8000);
+}
+
+function playSound(){
+  try{
+    const ctx = new(window.AudioContext||window.webkitAudioContext)();
+    [523,659,784].forEach((f,i)=>{
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=f; o.type='sine';
+      g.gain.setValueAtTime(0, ctx.currentTime+i*.12);
+      g.gain.linearRampToValueAtTime(.25, ctx.currentTime+i*.12+.05);
+      g.gain.linearRampToValueAtTime(0, ctx.currentTime+i*.12+.2);
+      o.start(ctx.currentTime+i*.12);
+      o.stop(ctx.currentTime+i*.12+.25);
+    });
+  }catch(_){}
+}
+
+function sendNotif(item){
+  const prem = calcPremium(item.msrp, item.secondary);
+  new Notification('🥃 LJ Whiskey Alert!', {
+    body: `${item.name} — ${item.punches} punch${item.punches!==1?'es':''} · MSRP ${fmtMoney(item.msrp)}`
+         + (prem!=null?` · +${prem}% secondary`:''),
+    icon: 'https://www.ljwhiskeyfamily.com/favicon.ico',
+  });
+}
+
+function flashTitle(name){
+  if(titleTimer) return;
+  let on = true;
+  titleTimer = setInterval(()=>{
+    document.title = on ? `🔔 ${name.slice(0,30)}…` : originalTitle;
+    on = !on;
+  }, 900);
+  setTimeout(()=>{ clearInterval(titleTimer); titleTimer=null; document.title=originalTitle; }, 15000);
+}
+
+// ── SMS / PUSH ALERTS ─────────────────────────────────────────────────────────
+function onSmsToggle(cb){
+  document.getElementById('sms-setup-panel').style.display = cb.checked ? '' : 'none';
+  saveSettings();
+}
+
+function switchSmsMethod(method, el){
+  cfg.smsMethod = method;
+  document.querySelectorAll('.sms-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sms-ntfy').classList.toggle('active', method==='ntfy');
+  document.getElementById('sms-pushover').classList.toggle('active', method==='pushover');
+  saveSettings();
+}
+
+function generateTopic(){
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const rand  = Array.from({length:8}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+  document.getElementById('ntfy-topic').value = 'lj-whiskey-' + rand;
+  saveSettings();
+}
+
+function buildAlertMsg(item){
+  const prem = calcPremium(item.msrp, item.secondary);
+  return `${item.name} is available at LJ Somerville!\n`
+    + `Punches: ${item.punches} | Per Person: ${item.perPerson} | MSRP: ${fmtMoney(item.msrp)}`
+    + (prem != null ? ` | Secondary: ${fmtMoney(item.secondary)} (+${prem}%)` : '')
+    + `\n👉 ljwhiskeyfamily.com/somerville-inventory.html`;
+}
+
+// ─── ntfy.sh ───────────────────────────────────────────────────────────────
+async function sendNtfy(item, isTest=false){
+  const topic = cfg.ntfyTopic || document.getElementById('ntfy-topic').value.trim();
+  if(!topic){ setSmsStatus('ntfy', 'err', 'Enter a topic name first.'); return false; }
+
+  const title   = isTest ? 'LJ Alert Test' : 'LJ Whiskey Alert!';
+  const message = isTest ? `Test from LJ Whiskey Alert Monitor — ${new Date().toLocaleTimeString()}` : buildAlertMsg(item);
+
+  try{
+    const r = await fetch('https://ntfy.sh/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic,
+        title,
+        message,
+        priority: isTest ? 3 : 4,
+        tags: isTest ? ['bell'] : ['bell', 'rotating_light'],
+        click: 'https://www.ljwhiskeyfamily.com/somerville-inventory.html',
+      }),
+    });
+    if(!r.ok){ const t=await r.text(); throw new Error(`HTTP ${r.status} — ${t}`); }
+    setSmsStatus('ntfy', 'ok', `✅ Sent! Check your ntfy app for topic "${topic}"`);
+    return true;
+  }catch(e){
+    setSmsStatus('ntfy', 'err', '❌ Failed: ' + e.message);
+    return false;
+  }
+}
+
+async function testNtfy(){
+  saveSettings();
+  setSmsStatus('ntfy', 'pulse', '⏳ Sending test notification…');
+  await sendNtfy(null, true);
+}
+
+// ─── Pushover ──────────────────────────────────────────────────────────────
+async function sendPushover(item, isTest=false){
+  const token = cfg.poToken || document.getElementById('po-token').value.trim();
+  const user  = cfg.poUser  || document.getElementById('po-user').value.trim();
+  if(!token || !user){ setSmsStatus('po', 'err', 'Enter both User Key and API Token first.'); return false; }
+
+  const title   = isTest ? '🧪 LJ Alert Test' : '🥃 LJ Whiskey Alert!';
+  const message = isTest ? `Test from LJ Whiskey Alert Monitor — ${new Date().toLocaleTimeString()}` : buildAlertMsg(item);
+
+  // Pushover requires form-encoded POST
+  const body = new URLSearchParams({
+    token,
+    user,
+    title,
+    message,
+    priority: isTest ? '0' : '1',  // 1 = high priority, bypasses quiet hours
+    sound: 'magic',
+    url: 'https://www.ljwhiskeyfamily.com/somerville-inventory.html',
+    url_title: 'Open LJ Inventory',
+  });
+
+  try{
+    const r = await fetch('https://api.pushover.net/1/messages.json', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: body.toString(),
+    });
+    const json = await r.json();
+    if(json.status !== 1) throw new Error(json.errors?.join(', ') || 'Unknown error');
+    setSmsStatus('po', 'ok', '✅ Pushover notification sent!');
+    return true;
+  }catch(e){
+    setSmsStatus('po', 'err', '❌ Failed: '+e.message);
+    return false;
+  }
+}
+
+async function testPushover(){
+  saveSettings();
+  setSmsStatus('po', 'pulse', '⏳ Sending test notification…');
+  await sendPushover(null, true);
+}
+
+// ─── Dispatcher ────────────────────────────────────────────────────────────
+async function sendSmsAlert(item){
+  if(cfg.smsMethod === 'ntfy')     await sendNtfy(item);
+  else if(cfg.smsMethod === 'pushover') await sendPushover(item);
+}
+
+function setSmsStatus(which, state, msg){
+  const el = document.getElementById(which==='ntfy' ? 'ntfy-status' : 'po-status');
+  if(!el) return;
+  el.className = 'sms-status ' + state;
+  el.textContent = msg;
+}
+
+// ── NOTIFICATIONS ─────────────────────────────────────────────────────────────
+function onNotifToggle(cb){
+  if(cb.checked && Notification.permission === 'default'){
+    cb.checked = false;
+    document.getElementById('notif-bar').classList.remove('hidden');
+  }
+  saveSettings();
+}
+function requestNotif(){
+  Notification.requestPermission().then(p => {
+    if(p === 'granted'){
+      document.getElementById('notif-bar').classList.add('hidden');
+      document.getElementById('al-notif').checked = true;
+      cfg.notif = true; saveSettings();
+    }
+  });
+}
+
+// ── AUTO REFRESH ──────────────────────────────────────────────────────────────
+function setInterval_(el){
+  document.querySelectorAll('.iv-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  cfg.interval = parseInt(el.dataset.min);
+  saveSettings();
+  clearInterval(autoTimer); autoTimer = null;
+  if(cfg.interval > 0){
+    autoTimer = setInterval(checkInventory, cfg.interval * 60 * 1000);
+    setStatus(`Auto-check every ${cfg.interval} min`, 'ok');
+  } else {
+    setStatus('Manual mode — click Check Now', '');
+  }
+}
+
+// ── INVENTORY CHECK ───────────────────────────────────────────────────────────
+// Calls the Netlify serverless function which runs a headless Chromium browser,
+// loads the full JotForm form, and checks each widget's rendered DOM:
+//   price with CSS text-decoration:line-through → sold-out
+//   price displayed normally                    → available
+//
+// Set your Netlify site URL in Alert Settings → Netlify Backend URL.
+
+function getNetlifyUrl(){
+  return (cfg.netlifyUrl || '').replace(/\/+$/, '');
+}
+
+async function checkInventory(){
+  const base = getNetlifyUrl();
+  if(!base){
+    setStatus('⚠️ Netlify URL not set — open Alert Settings and enter your site URL', 'err');
+    return;
+  }
+
+  setStatus('Checking inventory via Netlify…', 'pulse');
+  const prevStatus = {...itemStatus};
+  const newlyAvail = [];
+
+  let data;
+  try{
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 30000);
+    const r = await fetch(`${base}/api/inventory`, {signal: ctrl.signal});
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    data = await r.json();
+  }catch(e){
+    setStatus(`Netlify check failed: ${e.message}`, 'err');
+    return;
+  }
+
+  if(data.status !== 'ok' || !data.inventory){
+    setStatus(`Backend error: ${data.message || 'unknown'}`, 'err');
+    return;
+  }
+
+  // data.inventory is { "qid": "available"|"sold-out"|"unknown" }
+  for(const item of INVENTORY){
+    const st = data.inventory[item.qid] || data.inventory[String(item.qid)];
+    if(!st || st === 'unknown'){
+      if(!itemStatus[item.id]) itemStatus[item.id] = 'unknown';
+    } else {
+      itemStatus[item.id] = st; // 'available' or 'sold-out'
+    }
+
+    const prev = prevStatus[item.id];
+    if(itemStatus[item.id] === 'available' && prev !== 'available'){
+      if(watchlist.has(item.id) || itemMatchesKeyword(item) || matchesCfg(item)){
+        newlyAvail.push(item);
+      }
+    }
+  }
+
+  lastCheckTime = new Date().toISOString();
+  localStorage.setItem('item_status', JSON.stringify(itemStatus));
+  localStorage.setItem('last_check',  lastCheckTime);
+
+  const avail   = Object.values(itemStatus).filter(v => v === 'available').length;
+  const soldOut = Object.values(itemStatus).filter(v => v === 'sold-out').length;
+  const unknown = Object.values(itemStatus).filter(v => v === 'unknown').length;
+  const parts   = [`${avail} available`, `${soldOut} sold out`];
+  if(unknown) parts.push(`${unknown} unknown`);
+  setStatus(`Checked ${new Date(lastCheckTime).toLocaleTimeString()} — ${parts.join(', ')}`, 'ok');
+
+  if(newlyAvail.length) fireAlerts(newlyAvail);
+  renderTable();
+  renderWatchlist();
+  updateStats();
+}
+
+// Test the Netlify URL from Settings panel
+async function testNetlifyUrl(){
+  const base = getNetlifyUrl();
+  const el   = document.getElementById('netlify-url-status');
+  if(!base){ el.textContent = '⚠️ Enter a URL first.'; el.style.color = 'var(--yellow)'; return; }
+  el.textContent = 'Pinging…'; el.style.color = 'var(--muted)';
+  try{
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(`${base}/api/inventory`, {signal: ctrl.signal});
+    if(r.ok){
+      el.textContent = '✅ Connected! Inventory function is reachable.';
+      el.style.color = 'var(--green)';
+    } else {
+      el.textContent = `❌ HTTP ${r.status} — check the URL or redeploy.`;
+      el.style.color = 'var(--red)';
+    }
+  }catch(e){
+    el.textContent = `❌ ${e.message}`;
+    el.style.color = 'var(--red)';
+  }
+}
+
+// ── SORT HEADERS (click) ──────────────────────────────────────────────────────
+document.querySelectorAll('thead th.sortable').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if(sortCol===col){ sortAsc=!sortAsc; }
+    else{ sortCol=col; sortAsc=true; }
+    // Sync the sort-select dropdown
+    const dir = sortAsc?'asc':'desc';
+    const sel = document.getElementById('sort-select');
+    const opt = [...sel.options].find(o=>o.value===`${col}-${dir}`);
+    if(opt) sel.value=opt.value;
+    renderTable();
+  });
+});
+
+// ── STICKY OFFSET ─────────────────────────────────────────────────────────────
+function updateStickyOffset(){
+  const fh = document.getElementById('sticky-filters').offsetHeight;
+  document.querySelector('thead tr').style.top = fh + 'px';
+}
+window.addEventListener('resize', updateStickyOffset);
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(function init(){
+  loadSettings();
+  buildTypePills();
+  buildTypeChecks();
+  applySettingsToUI();
+  renderWatchlist();   // also calls renderKeywords()
+  renderTable();
+  updateStats();
+  setTimeout(updateStickyOffset, 80);
+
+  // Show notif bar if permission not yet decided
+  if(Notification.permission === 'default'){
+    document.getElementById('notif-bar').classList.remove('hidden');
+  }
+
+  // Restore auto-check if it was active
+  if(cfg.interval > 0){
+    autoTimer = setInterval(checkInventory, cfg.interval * 60 * 1000);
+    setStatus(`Auto-check every ${cfg.interval} min`, 'ok');
+  }
+})();
+</script>
+</body>
+</html>
